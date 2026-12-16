@@ -95,9 +95,9 @@ class FinanceProvider extends ChangeNotifier {
 
       final now = DateTime.now();
       final results = await Future.wait([
-        ApiService.getTransactions(userId),
-        ApiService.getCategories(userId),
-        ApiService.getBudgets(userId, now.month, now.year),
+        ApiService.getTransactions(),
+        ApiService.getCategories(),
+        ApiService.getBudgets(now.month, now.year),
       ]);
 
       transactions = results[0] as List<TransactionModel>;
@@ -166,7 +166,6 @@ class FinanceProvider extends ChangeNotifier {
     String? password,
   }) async {
     final updated = await ApiService.updateUser(
-      userId: userId,
       name: name,
       email: email,
       currency: currency,
@@ -219,7 +218,6 @@ class FinanceProvider extends ChangeNotifier {
     String? note,
   }) async {
     final newTx = await ApiService.addTransaction(
-      userId: userId,
       title: title,
       amount: amount,
       type: type,
@@ -243,7 +241,6 @@ class FinanceProvider extends ChangeNotifier {
   }) async {
     final updatedTx = await ApiService.updateTransaction(
       id: id,
-      userId: userId,
       title: title,
       amount: amount,
       type: type,
@@ -277,7 +274,6 @@ class FinanceProvider extends ChangeNotifier {
     required String colorHex,
   }) async {
     final newCat = await ApiService.addCategory(
-      userId: userId,
       name: name,
       type: type,
       iconName: iconName,
@@ -296,7 +292,6 @@ class FinanceProvider extends ChangeNotifier {
   }) async {
     final updatedCat = await ApiService.updateCategory(
       id: id,
-      userId: userId,
       name: name,
       type: type,
       iconName: iconName,
@@ -331,7 +326,7 @@ class FinanceProvider extends ChangeNotifier {
   }
 
   Future<void> removeCategory(String id) async {
-    await ApiService.deleteCategory(id, userId);
+    await ApiService.deleteCategory(id);
     categories.removeWhere((cat) => cat.id == id);
 
     // Update cached transactions so Analytics & Transaction Details show 'Uncategorized' immediately
@@ -365,7 +360,7 @@ class FinanceProvider extends ChangeNotifier {
   // ===========================================================================
 
   Future<void> fetchBudgetsForMonth(int month, int year) async {
-    budgets = await ApiService.getBudgets(userId, month, year);
+    budgets = await ApiService.getBudgets(month, year);
     notifyListeners();
   }
 
@@ -376,7 +371,6 @@ class FinanceProvider extends ChangeNotifier {
     required int year,
   }) async {
     final newBudget = await ApiService.addBudget(
-      userId: userId,
       categoryId: categoryId,
       limit: limit,
       month: month,
@@ -395,7 +389,6 @@ class FinanceProvider extends ChangeNotifier {
   }) async {
     final updatedBudget = await ApiService.updateBudget(
       id: id,
-      userId: userId,
       categoryId: categoryId,
       limit: limit,
       month: month,

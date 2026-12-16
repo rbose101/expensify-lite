@@ -138,7 +138,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       messenger.showSnackBar(
         SnackBar(
           backgroundColor: const Color(0xFFFF7256),
-          content: Text('Password update failed.'),
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
         ),
       );
     } finally {
